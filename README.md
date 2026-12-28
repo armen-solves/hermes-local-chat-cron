@@ -63,6 +63,8 @@ A common setup pairs a local email forwarder or webhook receiver (for example, s
 
 Everything stays inside one pinned local chat on your own host, with no external chat bot token to manage.
 
+These are only the setups I tested so far, and the possibilities are endless. Have fun, try your own workflows, and share what you build in an issue or by email so we can learn from and help each other.
+
 ## Quickstart (60 seconds)
 
 Or hand this to your agent:
