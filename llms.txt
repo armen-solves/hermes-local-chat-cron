@@ -1,0 +1,32 @@
+# hermes-local-chat-cron
+
+> Plugin for Nous Research's Hermes Agent (`NousResearch/hermes-agent` v1.1.1+, not Meta's Hermes JavaScript engine). Delivers scheduled jobs into specific local sidebar topic chats (or creates brand-new visible sidebar chats) with deep-linked mobile push notifications, replacing Telegram forum topics without editing Hermes core.
+
+## Install
+- Command: `hermes plugins install armen-solves/hermes-local-chat-cron --enable` (`--enable` already adds `local-chat-cron` to `plugins.enabled`).
+- Manual path: `~/.hermes/plugins/local-chat-cron/` (add `local-chat-cron` under `plugins.enabled` if cloning manually).
+- Config: set `enabled: true` under `platforms.{topic_note,topic_user,topic_wake,topic_new}`.
+- Restart: `hermes gateway restart` (or `systemctl --user restart hermes-gateway.service` on Linux systemd).
+
+## Delivery Targets
+- `topic_note:<session_id>`: 0 LLM turns, strips `Cronjob Response:` wrapper, appends left-side `role="assistant"` bubble, sends AES-256-GCM sealed `kind="reply"` push opening `<session_id>`.
+- `topic_user:<session_id>`: 0 LLM turns, strips wrapper, writes `role="user"` `internal_notification`, sends `kind="reply"` push.
+- `topic_wake:<session_id>`: admits a `kanban-wake` turn prefixed `[Scheduled job "<name>" -- system trigger, not the user.]`, wakes AI + tools inside `<session_id>`, triggers native push.
+- `topic_new:<title>` or `topic_new:auto`: 0 LLM turns, stages/commits/restores a receipt-backed `source="gui"` local session on the owner loop, appends clean `assistant` bubble, sets title, sends `kind="reply"` push. Avoid commas (`,`) in `<title>` because Hermes cron splits multiple `deliver` targets on commas.
+
+## Key Constraints
+- Requires `plugins.isolation: in_process` (Hermes's default); incompatible with `plugins.isolation: host`.
+- Must run inside the live Hermes gateway (test with `--repeat 1` scheduled +2 min ahead, never `hermes cron run`).
+- Tested on Linux + Android (`ai.nousresearch.hermes.mobile` v1.0.0); untested on iOS.
+- Push alerts are optional and require `hermes-mobile-app-connector` installed and paired. Reuses `~/.hermes/plugin-data/hermes-mobile-push/pairing.json` and `~/.hermes/plugins/hermes-mobile-app-connector/push/privacy.py` (respecting `HERMES_HOME` and `profiles/<name>`). Without it, chat writes still succeed and push logs a soft warning.
+
+## Files
+- `__init__.py`: plugin entry point (`register(ctx)`) and `_TopicChatAdapter`.
+- `plugin.yaml`: Hermes plugin manifest (`requires_hermes: ">=1.1.1"`).
+- `test_plugin.py`: standalone unit check (`python3 test_plugin.py`).
+- `README.md`: full user documentation, screenshots, and FAQ.
+- `LICENSE`, `NOTICE`: MIT Licence and creator attribution (Armen B / armen-solves).
+
+## Security & Support
+- Static scan: passes Hermes built-in `scan_plugin()` (`safe`) and NVIDIA SkillSpector v2.12.0 (`--no-llm`, `8/100` LOW from 1 README prose note; 0 code findings). Third-party forks are unverified; MIT licence provides software AS-IS.
+- Maintenance: lean plugin for Nous Research's Hermes Agent v1.1.1+. Custom plugins or team automations: `armen.solves@gmail.com`.
