@@ -175,7 +175,7 @@ python3 test_plugin.py
 
 Bug reports, iOS test results, new delivery ideas, and pull requests are welcome. Feel free to fork this repo, open an issue with your workflow idea, or check `llms.txt` if you are feeding this repo to an AI coding agent.
 
-Also see the companion plugin: [hermes-topic-slash-tools](https://github.com/armen-solves/hermes-topic-slash-tools) (Codex-style topic chat delegation + safe slash command runner).
+Also see: [hermes-topic-slash-tools](https://github.com/armen-solves/hermes-topic-slash-tools) (topic chat delegation + safe slash commands) and [visual-board-skill](https://github.com/armen-solves/visual-board-skill) (offline interactive HTML visual boards for AI agents).
 
 ## Maintenance & custom builds
 
